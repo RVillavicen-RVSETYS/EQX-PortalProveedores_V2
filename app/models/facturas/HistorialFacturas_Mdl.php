@@ -180,19 +180,23 @@ class HistorialFacturas_Mdl
                         cp.monedaTipoCambio AS MonedaTipoCambio,
                         cp.idSatFormaPago AS FormaPago,
                         sfp.clave AS FormaPagoSAT,
-                        cp.fechaPago AS FechaPago 
+                        cp.fechaPago AS FechaPago,
+                        cb.idClaveBanco AS IdBanco,
+                        cb.noCuenta AS NoCuenta
                     FROM
                         compras_Pagos cp
                         INNER JOIN compras_PagosAplicados cpa ON cp.id = cpa.idComprasPagos
                         INNER JOIN compras_PagosDet cpd ON cpa.idComprasPagosDet = cpd.id
                         INNER JOIN compras com ON cpd.idCompra = com.id
-                        INNER JOIN sat_formapago sfp ON cp.idSatFormaPago = sfp.id 
+                        INNER JOIN sat_formapago sfp ON cp.idSatFormaPago = sfp.id
+                        LEFT JOIN cuentasbancarias cb ON cp.idCuentaBancaria = cb.id
                     WHERE
-                        cpd.fechaPago BETWEEN :fechaInicial AND :fechaFinal
+                        cp.fechaPago BETWEEN :fechaInicial AND :fechaFinal
                         AND cpa.idCatTipoMovimiento <> 'AF'
                         AND cpd.idAcuse IS NOT NULL
                         AND EXISTS ( SELECT 1 FROM compras_PagosRecepcion cpr WHERE cpr.idComprasPagosDet = cpd.id ) 
-                        AND cpd.estatus = 1";
+                        AND cpd.estatus = 1
+                        AND cpa.estatus = 1";
 
             // Modo debug para imprimir consulta con parámetros
             if (self::$debug) {
@@ -240,13 +244,14 @@ class HistorialFacturas_Mdl
 
     public function insertarPagos($dataPagos)
     {
+        self::$debug = 0;
         if (self::$debug) {
             echo "Ya entro a la función para actualizar los Pagos.<br>";
         }
         try {
 
-            $sql = "INSERT IGNORE INTO pagos_compras ( idPagoDet, idAcuse, OC, HES, montoPagado, saldoInsoluto, moneda, tipoCambio, montoTipoCambio, monedaTipoCambio, formaPago, formaPagoSAT, fechaPago, fechaReg)
-                    VALUES ( :idPagoDet, :idAcuse, :OC, :HES, :montoPagado, :saldoInsoluto, :moneda, :tipoCambio, :montoTipoCambio, :monedaTipoCambio, :formaPago, :formaPagoSAT, :fechaPago, NOW());";
+            $sql = "INSERT IGNORE INTO pagos_compras ( idPagoDet, idAcuse, OC, HES, montoPagado, saldoInsoluto, moneda, tipoCambio, montoTipoCambio, monedaTipoCambio, formaPago, formaPagoSAT, noCuenta, idClaveBanco, fechaPago, fechaReg)
+                    VALUES ( :idPagoDet, :idAcuse, :OC, :HES, :montoPagado, :saldoInsoluto, :moneda, :tipoCambio, :montoTipoCambio, :monedaTipoCambio, :formaPago, :formaPagoSAT, :noCuenta, :idClaveBanco, :fechaPago, NOW());";
 
             // Modo debug para imprimir consulta con parámetros
             if (self::$debug) {
@@ -268,6 +273,8 @@ class HistorialFacturas_Mdl
                         ':monedaTipoCambio' => $monedaTipoCambio,
                         ':formaPago' => $pago['FormaPago'],
                         ':formaPagoSAT' => $pago['FormaPagoSAT'],
+                        ':noCuenta' => $pago['NoCuenta'],
+                        ':idClaveBanco' => $pago['IdBanco'],
                         ':fechaPago' => $pago['FechaPago']
                     ];
                     $this->db->imprimirConsulta($sql, $params, 'Actualizar Los Pagos:');
@@ -292,11 +299,11 @@ class HistorialFacturas_Mdl
                 $stmt->bindValue(':monedaTipoCambio', $monedaTipoCambio, PDO::PARAM_STR);
                 $stmt->bindValue(':formaPago', $pago['FormaPago'], PDO::PARAM_INT);
                 $stmt->bindValue(':formaPagoSAT', $pago['FormaPagoSAT'], PDO::PARAM_STR);
+                $stmt->bindValue(':noCuenta', $pago['NoCuenta'], PDO::PARAM_NULL);
+                $stmt->bindValue(':idClaveBanco', $pago['IdBanco'], PDO::PARAM_NULL);
                 $stmt->bindValue(':fechaPago', $pago['FechaPago'], PDO::PARAM_STR);
 
-                $stmt->execute();
-
-                $cant++;
+                $cant += $stmt->rowCount();
             }
 
             $filasAfectadas = $cant;
