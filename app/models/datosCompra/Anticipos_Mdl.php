@@ -118,10 +118,11 @@ class Anticipos_Mdl
 
     public function verificaAnticipo($Anticipo, $noProveedor)
     {
+        self::$debug = 0;
         try {
-            $sql = "SELECT COUNT(id_OC) AS cantAnticipos
-              FROM vw_ext_PortalProveedores_HESporPagar
-              WHERE idProveedor = :noProveedor AND OrdenCompra = :anticipo";
+            $sql = "SELECT COUNT(id) AS cantAnticipos
+              FROM vw_ext_PortalProveedores_PagosAnticipados
+              WHERE idProveedor = :noProveedor AND folioAnticipo = :anticipo";
 
             if (self::$debug) {
                 $params = [
