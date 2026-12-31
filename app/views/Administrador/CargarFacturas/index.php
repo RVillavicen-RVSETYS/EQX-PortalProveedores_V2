@@ -1340,7 +1340,7 @@ $nombreMesActual = $meses[$mesActual] ?? '';
 
         }
 
-        function validaAnticipo(ordenCompra) {
+        function validaAnticipo(codAnticipo) {
             const noProveedor = $("#noProveedorANT").val();
             if (!noProveedor) {
                 notificaBad('Selecciona un proveedor');
@@ -1350,8 +1350,8 @@ $nombreMesActual = $meses[$mesActual] ?? '';
             $("#codAnticipo").removeClass("is-invalid is-valid");
             $("#invalid_codAnticipo").html("");
 
-            ant = validarEstructuraANT(ordenCompra);
-            console.log(validarEstructuraANT(ordenCompra));
+            ant = validarEstructuraANT(codAnticipo);
+            console.log(validarEstructuraANT(codAnticipo));
             console.log(ant.valor);
 
             $("#codAnticipo").val(ant.valor);
