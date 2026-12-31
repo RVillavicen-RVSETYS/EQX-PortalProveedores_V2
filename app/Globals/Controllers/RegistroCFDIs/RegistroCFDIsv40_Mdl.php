@@ -748,16 +748,16 @@ class RegistroCFDIsv40_Mdl
                 $response["debug"] .= "\n* ID Proveedor: $idProveedor<br>";
             }
 
-            // Obtener UUID relacionado (de la factura original) desde CfdiRelacionados tipo 01
+            // Obtener UUID relacionado (de la factura original) desde CfdiRelacionados tipo 01 o 03
             $uuidRelacionado = null;
             if (!empty($dataNotaCredXML['CfdiRelacionados']) && is_array($dataNotaCredXML['CfdiRelacionados'])) {
                 foreach ($dataNotaCredXML['CfdiRelacionados'] as $relacion) {
-                    if (isset($relacion['TipoRelacion']) && $relacion['TipoRelacion'] === '01') {
+                    if (isset($relacion['TipoRelacion']) && in_array($relacion['TipoRelacion'], ['01', '03'], true)) {
                         if (!empty($relacion['UUIDs']) && is_array($relacion['UUIDs'])) {
                             $uuidRelacionado = strtoupper($relacion['UUIDs'][0]); // Tomar el primer UUID
                             if (self::$debug) {
-                                echo "<br> * UUID Relacionado encontrado (Tipo 01): $uuidRelacionado <br>";
-                                $response["debug"] .= "\n* UUID Relacionado encontrado (Tipo 01): $uuidRelacionado<br>";
+                                echo "<br> * UUID Relacionado encontrado (Tipo {$relacion['TipoRelacion']}): $uuidRelacionado <br>";
+                                $response["debug"] .= "\n* UUID Relacionado encontrado (Tipo {$relacion['TipoRelacion']}): $uuidRelacionado<br>";
                             }
                             break;
                         }
@@ -766,7 +766,7 @@ class RegistroCFDIsv40_Mdl
             }
 
             if (empty($uuidRelacionado)) {
-                $errorMsg = "No se pudo obtener el UUID relacionado de la factura original (Tipo 01) desde CfdiRelacionados.";
+                $errorMsg = "No se pudo obtener el UUID relacionado de la factura original (Tipo 01 o 03) desde CfdiRelacionados.";
                 if (self::$debug) {
                     echo "<br> * ERROR: $errorMsg <br>";
                     $response["debug"] .= "\n* ERROR: $errorMsg<br>";

@@ -1396,8 +1396,8 @@ class ReglasAplicadasv40
         } else {
             // Recorremos todos los nodos de 'CfdiRelacionados'
             foreach ($dataXML['CfdiRelacionados'] as $relacion) {
-                // Buscamos específicamente el tipo de relación '01'
-                if (isset($relacion['TipoRelacion']) && $relacion['TipoRelacion'] === '01') {
+                // Tipos de relación permitidos: '01' (Nota de crédito) y '03' (Devolución de mercancía)
+                if (isset($relacion['TipoRelacion']) && in_array($relacion['TipoRelacion'], ['01', '03'], true)) {
                     // Verificamos si el UUID de la factura original está en la lista de UUIDs de esta relación
                     // Convertir todos los UUIDs relacionados a mayúsculas para una comparación case-insensitive
                     $uuidsRelacionadosMayusculas = array_map('strtoupper', $relacion['UUIDs']);
@@ -1410,14 +1410,14 @@ class ReglasAplicadasv40
 
             if ($relacionEncontrada) {
                 if ($this->debug == 1) {
-                    echo "<br> * OK - La Nota de Crédito está correctamente relacionada (<b>Tipo 01</b>) con la factura original (<b>$uuidFacturaOriginal</b>).";
+                    echo "<br> * OK - La Nota de Crédito está correctamente relacionada (<b>Tipo {$relacion['TipoRelacion']}</b>) con la factura original (<b>$uuidFacturaOriginal</b>).";
                 }
                 $debugMessages[] = "OK - CFDI Relacionado: La NC apunta correctamente a la factura <b>$uuidFacturaOriginal</b>.";
             } else {
                 if ($this->debug == 1) {
-                    echo "<br> <b>* ERROR -- No se encontró la relación de Tipo '01' con el UUID de la factura original ($uuidFacturaOriginal).</b>";
+                    echo "<br> <b>* ERROR -- No se encontró la relación de Tipo '01' o '03' con el UUID de la factura original ($uuidFacturaOriginal).</b>";
                 }
-                $errorMessages[] = "* La Nota de Crédito no está relacionada correctamente con la factura original (UUID: <b>$uuidFacturaOriginal</b>, Tipo de Relación: <b>01</b>).<br>";
+                $errorMessages[] = "* La Nota de Crédito no está relacionada correctamente con la factura original (UUID: <b>$uuidFacturaOriginal</b>, Tipo de Relación: <b>01</b> o <b>03</b>).<br>";
             }
         }
 
